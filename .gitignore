@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+devices.txt
+reports/
+serverreport*.zip
+snapshot*.jpg
