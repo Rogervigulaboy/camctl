@@ -1,6 +1,9 @@
 """camctl - command-line tool for querying network cameras via VAPIX."""
 import argparse
+import csv
 import getpass
+import io
+import json
 import os
 import sys
 
@@ -8,6 +11,7 @@ import requests
 from requests.auth import HTTPDigestAuth
 
 TIMEOUT = 5
+FORMATS = ["text", "json", "csv"]
 
 
 class CamctlError(Exception):
@@ -56,6 +60,19 @@ def get_device_info(ip, user, password):
     }
 
 
+def format_info(info, fmt="text"):
+    """Return the device info as a string in the requested format."""
+    if fmt == "json":
+        return json.dumps(info, indent=2)
+    if fmt == "csv":
+        buf = io.StringIO()
+        writer = csv.DictWriter(buf, fieldnames=["model", "firmware"], lineterminator="\n")
+        writer.writeheader()
+        writer.writerow(info)
+        return buf.getvalue().rstrip("\n")
+    return f"Model:    {info['model']}\nFirmware: {info['firmware']}"
+
+
 def build_parser():
     parser = argparse.ArgumentParser(
         prog="camctl", description="Query network cameras via VAPIX."
@@ -67,6 +84,8 @@ def build_parser():
                       help="camera IP address (or set CAM_IP)")
     info.add_argument("--user", default=os.environ.get("CAM_USER"),
                       help="username (or set CAM_USER)")
+    info.add_argument("--format", choices=FORMATS, default="text",
+                      help="output format (default: text)")
     return parser
 
 
@@ -88,8 +107,7 @@ def main(argv=None):
         except CamctlError as e:
             print(f"error: {e}", file=sys.stderr)
             return 1
-        print(f"Model:    {info['model']}")
-        print(f"Firmware: {info['firmware']}")
+        print(format_info(info, args.format))
     return 0
 
 

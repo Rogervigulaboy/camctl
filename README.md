@@ -26,6 +26,15 @@ python -m camctl.cli info --ip 192.0.2.10 --user root
 
 The password is read from the `CAM_PASS` environment variable, or prompted for (hidden) if it isn't set. `--ip` and `--user` can also come from `CAM_IP` and `CAM_USER`. Use `--help` for all options.. Credentials can also be set with the `CAM_IP`, `CAM_USER`, and `CAM_PASS` environment variables. They are never stored in the code.
 
+### Output formats
+
+```bash
+camctl info --ip 192.0.2.10 --user root --format json
+camctl info --ip 192.0.2.10 --user root --format csv
+```
+
+`--format` accepts `text` (default), `json`, or `csv`. Data goes to stdout and errors to stderr, so output can be piped, for example into `jq`.
+
 ## Roadmap
 
 - [ ] `argparse` interface with an `info` subcommand
