@@ -21,7 +21,7 @@ pip install -r requirements.txt
 ## Usage
 
 ```bash
-python camctl/cli.py
+python -m camctl.cli info --ip 192.0.2.10 --user root
 ```
 
 You'll be prompted for the camera IP, username, and password. Credentials can also be set with the `CAM_IP`, `CAM_USER`, and `CAM_PASS` environment variables. They are never stored in the code.
